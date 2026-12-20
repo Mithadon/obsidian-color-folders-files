@@ -84,9 +84,14 @@ export class ColorSettingsTab extends PluginSettingTab {
             DEFAULT_BACKGROUND_COLOR,
             value => {
                 if (this.updatingControls) return;
-                this.presetStyle.backgroundColor = value;
+                if (value === undefined) {
+                    delete this.presetStyle.backgroundColor;
+                } else {
+                    this.presetStyle.backgroundColor = value;
+                }
                 this.updatePreview(previewEl);
-            }
+            },
+            { clearable: true }
         );
 
         this.textColorControl = addColorSetting(
@@ -96,9 +101,14 @@ export class ColorSettingsTab extends PluginSettingTab {
             DEFAULT_TEXT_COLOR,
             value => {
                 if (this.updatingControls) return;
-                this.presetStyle.textColor = value;
+                if (value === undefined) {
+                    delete this.presetStyle.textColor;
+                } else {
+                    this.presetStyle.textColor = value;
+                }
                 this.updatePreview(previewEl);
-            }
+            },
+            { clearable: true }
         );
 
         new Setting(containerEl)

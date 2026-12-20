@@ -94,6 +94,21 @@ body.theme-dark .preview-item.preview-item--has-background:hover {
     box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
 }
 
+.color-clear-button {
+    padding: 2px 6px;
+    height: 24px;
+    font-size: var(--font-ui-smaller);
+    border-radius: var(--radius-s);
+    background-color: var(--interactive-normal);
+    color: var(--text-normal);
+    border: none;
+    cursor: pointer;
+}
+
+.color-clear-button:hover {
+    background-color: var(--interactive-hover);
+}
+
 /* Button styles */
 .modal.color-folders-files-modal button.mod-cta {
     background-color: var(--interactive-accent);

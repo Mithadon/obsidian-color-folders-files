@@ -63,6 +63,15 @@ function addStyledSelector(rules: string[], selector: string, style: StyleSettin
             `background-color: ${hoverColor('black')} !important;`
         ]);
     }
+
+    // Keep the active/selected item visibly distinct even when a custom
+    // background color overrides Obsidian's default selection styling.
+    addRule(rules, `${selector}.is-active`, [
+        'box-shadow: inset 0 0 0 2px var(--interactive-accent) !important;'
+    ]);
+    addRule(rules, `${selector}.is-selected`, [
+        'box-shadow: inset 0 0 0 2px var(--interactive-accent) !important;'
+    ]);
 }
 
 export class StyleManager {

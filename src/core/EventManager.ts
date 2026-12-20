@@ -1,6 +1,6 @@
 import { App, Menu, TAbstractFile } from 'obsidian';
 import { ColorSettingsModal } from '../modals/ColorSettingsModal';
-import { ColorFolderPluginInterface } from '../types';
+import { ColorFolderPluginInterface, StyleSettings } from '../types';
 
 export class EventManager {
     private activeModal: ColorSettingsModal | null = null;
@@ -16,6 +16,35 @@ export class EventManager {
                 this.addFileMenuItem(menu, file);
             })
         );
+
+        this.plugin.registerEvent(
+            this.app.vault.on('rename', (file: TAbstractFile, oldPath: string) => {
+                this.migrateStylePaths(oldPath, file.path);
+            })
+        );
+    }
+
+    private migrateStylePaths(oldPath: string, newPath: string): void {
+        const styles = this.plugin.settings.styles;
+        const updatedStyles: Record<string, StyleSettings> = {};
+        let changed = false;
+
+        for (const [path, style] of Object.entries(styles)) {
+            if (path === oldPath) {
+                updatedStyles[newPath] = style;
+                changed = true;
+            } else if (path.startsWith(`${oldPath}/`)) {
+                updatedStyles[`${newPath}${path.slice(oldPath.length)}`] = style;
+                changed = true;
+            } else {
+                updatedStyles[path] = style;
+            }
+        }
+
+        if (!changed) return;
+
+        this.plugin.settings.styles = updatedStyles;
+        void this.plugin.saveSettings();
     }
 
     private addFileMenuItem(menu: Menu, file: TAbstractFile): void {

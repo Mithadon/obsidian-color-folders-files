@@ -4,60 +4,104 @@ export interface ColorControl {
     setValue(value?: string): void;
 }
 
-const HEX_COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
+export interface ColorSettingOptions {
+    clearable?: boolean;
+}
+
+const HEX_COLOR_PATTERN = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+
+function toPickerColor(value: string | undefined, fallbackColor: string): string {
+    const color = value || fallbackColor;
+    const hex = color.replace(/^#/, '');
+    if (hex.length === 3 || hex.length === 4) {
+        return '#' + hex.slice(0, 3).split('').map(c => c + c).join('');
+    }
+    if (hex.length === 6) {
+        return '#' + hex;
+    }
+    if (hex.length === 8) {
+        return '#' + hex.slice(0, 6);
+    }
+    return fallbackColor;
+}
 
 export function addColorSetting(
     containerEl: HTMLElement,
     name: string,
     initialValue: string | undefined,
     fallbackColor: string,
-    onChange: (value: string) => void
+    onChange: (value: string | undefined) => void,
+    options: ColorSettingOptions = {}
 ): ColorControl {
     const setting = new Setting(containerEl).setName(name);
     const colorContainer = setting.controlEl.createDiv('color-container');
 
-    let currentValue = initialValue || fallbackColor;
+    let currentValue = initialValue || '';
     let picker: ColorComponent;
     let hexInput: HTMLInputElement | null = null;
+    let updatingPicker = false;
 
-    const setDisplayedValue = (value: string) => {
-        currentValue = value;
-        picker.setValue(value);
-        if (hexInput) {
-            hexInput.value = value;
+    const syncDisplay = () => {
+        updatingPicker = true;
+        try {
+            picker.setValue(toPickerColor(currentValue || undefined, fallbackColor));
+        } finally {
+            updatingPicker = false;
         }
+        if (hexInput) {
+            hexInput.value = currentValue;
+            hexInput.placeholder = fallbackColor;
+        }
+    };
+
+    const applyValue = (value: string | undefined) => {
+        currentValue = value || '';
+        syncDisplay();
+        onChange(value);
     };
 
     setting.addColorPicker(color => {
         picker = color;
-        color.setValue(currentValue).onChange(value => {
-            currentValue = value;
-            if (hexInput) {
-                hexInput.value = value;
-            }
-            onChange(value);
-        });
+        color.setValue(toPickerColor(currentValue || undefined, fallbackColor))
+            .onChange(value => {
+                if (updatingPicker) return;
+                applyValue(value);
+            });
     });
 
     hexInput = colorContainer.createEl('input', {
         type: 'text',
         cls: 'color-hex-input',
-        value: currentValue
+        value: currentValue,
+        placeholder: fallbackColor
     });
 
     hexInput.addEventListener('change', () => {
         const value = hexInput?.value.trim() || '';
+        if (value === '') {
+            applyValue(undefined);
+            return;
+        }
         if (HEX_COLOR_PATTERN.test(value)) {
-            setDisplayedValue(value);
-            onChange(value);
+            applyValue(value);
         } else if (hexInput) {
             hexInput.value = currentValue;
         }
     });
 
+    if (options.clearable) {
+        colorContainer.createEl('button', {
+            type: 'button',
+            cls: 'color-clear-button',
+            text: 'Clear',
+            attr: { 'aria-label': `Clear ${name.toLowerCase()}` }
+        }).addEventListener('click', () => applyValue(undefined));
+    }
+
     return {
         setValue(value?: string) {
-            setDisplayedValue(value || fallbackColor);
+            currentValue = value || '';
+            syncDisplay();
         }
     };
 }

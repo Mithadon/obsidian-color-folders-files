@@ -55,9 +55,14 @@ export class ColorSettingsModal extends Modal {
             DEFAULT_BACKGROUND_COLOR,
             value => {
                 if (this.updatingControls) return;
-                this.style.backgroundColor = value;
+                if (value === undefined) {
+                    delete this.style.backgroundColor;
+                } else {
+                    this.style.backgroundColor = value;
+                }
                 this.updatePreview();
-            }
+            },
+            { clearable: true }
         );
 
         this.textColorControl = addColorSetting(
@@ -67,9 +72,14 @@ export class ColorSettingsModal extends Modal {
             DEFAULT_TEXT_COLOR,
             value => {
                 if (this.updatingControls) return;
-                this.style.textColor = value;
+                if (value === undefined) {
+                    delete this.style.textColor;
+                } else {
+                    this.style.textColor = value;
+                }
                 this.updatePreview();
-            }
+            },
+            { clearable: true }
         );
 
         new Setting(contentEl)

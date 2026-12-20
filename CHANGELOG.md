@@ -8,6 +8,16 @@
 - Applying an unstyled item or resetting an existing style now removes its entry instead of saving default values.
 - New presets also start unstyled instead of defaulting to a white background and black text.
 
+### Added
+
+- Clear buttons for background and text colors, allowing an item to have no background while keeping other styling.
+- Hex color inputs now accept 3-, 4-, 6-, and 8-digit hex values, including alpha transparency.
+- Styles now follow renamed files and folders, including styles stored for their nested items.
+
+### Changed
+
+- Styled items now show an accent outline when active/selected so the selected note remains easy to identify.
+
 ## 1.5.0 — 2026-12-20
 
 This release cleans up and modernizes the plugin internals, adds more control over how styles cascade to nested items, and fixes several long-standing rough edges.

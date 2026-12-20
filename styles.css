@@ -29,7 +29,6 @@
     padding: 8px 12px;
     border-radius: var(--radius-s);
     font-size: var(--font-ui-small);
-    background-color: var(--background-primary);
     border: 1px solid var(--background-modifier-border);
     transition: all 0.2s ease;
 }
@@ -46,6 +45,11 @@
 
 .preview-item:hover {
     opacity: var(--preview-hover-opacity, var(--preview-opacity, 1));
+}
+
+.preview-item--nested {
+    margin-left: 20px;
+    font-size: var(--font-ui-smaller);
 }
 
 body.theme-light .preview-item.preview-item--has-background:hover {

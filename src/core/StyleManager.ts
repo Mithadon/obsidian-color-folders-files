@@ -1,10 +1,15 @@
 import { StyleSettings } from '../types';
+import { getInheritedStyle } from './inheritance';
 
 const HOVER_AMOUNT = 20;
 const HOVER_OPACITY_BOOST = 0.15;
 
 function escapeAttributeValue(value: string): string {
     return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
+function pathDepth(path: string): number {
+    return path.split('/').length;
 }
 
 function buildDeclarations(style: StyleSettings): string[] {
@@ -78,7 +83,13 @@ export class StyleManager {
 }`.trim()
         ];
 
-        for (const [path, style] of Object.entries(styles)) {
+        // Emit parent styles before nested styles so child rules win when
+        // inherited parent selectors and exact child selectors have equal specificity.
+        const entries = Object.entries(styles).sort(
+            ([pathA], [pathB]) => pathDepth(pathA) - pathDepth(pathB)
+        );
+
+        for (const [path, style] of entries) {
             const escapedPath = escapeAttributeValue(path);
             const folderSelector = `.nav-folder-title[data-path="${escapedPath}"]`;
             const fileSelector = `.nav-file-title[data-path="${escapedPath}"]`;
@@ -88,11 +99,13 @@ export class StyleManager {
             addStyledSelector(rules, fileSelector, style);
             addStyledSelector(rules, previewSelector, style);
 
+            const inheritedStyle = getInheritedStyle(style);
+
             if (style.applyToSubfolders) {
                 addStyledSelector(
                     rules,
                     `.nav-folder-title[data-path^="${escapedPath}/"]`,
-                    style
+                    inheritedStyle
                 );
             }
 
@@ -100,7 +113,7 @@ export class StyleManager {
                 addStyledSelector(
                     rules,
                     `.nav-file-title[data-path^="${escapedPath}/"]`,
-                    style
+                    inheritedStyle
                 );
             }
         }

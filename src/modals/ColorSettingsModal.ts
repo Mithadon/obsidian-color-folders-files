@@ -1,12 +1,14 @@
-import { App, Modal, Notice, Setting, SliderComponent, TextComponent, ToggleComponent } from 'obsidian';
-import { ColorFolderPluginInterface, StyleSettings } from '../types';
+import { App, DropdownComponent, Modal, Notice, Setting, SliderComponent, TextComponent, ToggleComponent } from 'obsidian';
+import { ColorFolderPluginInterface, InheritanceMode, StyleSettings } from '../types';
 import { DEFAULT_BACKGROUND_COLOR, DEFAULT_STYLE, DEFAULT_TEXT_COLOR } from '../constants';
 import { addColorSetting, ColorControl } from '../ui/colorSetting';
 import { applyPreviewStyle } from '../ui/preview';
+import { getInheritanceMode, getInheritedStyle, normalizeStyle } from '../core/inheritance';
 
 export class ColorSettingsModal extends Modal {
     private style: StyleSettings;
     private previewEl: HTMLElement;
+    private childPreviewEl: HTMLElement;
     private bgColorControl: ColorControl;
     private textColorControl: ColorControl;
     private boldToggle: ToggleComponent;
@@ -14,6 +16,8 @@ export class ColorSettingsModal extends Modal {
     private opacitySlider: SliderComponent;
     private subfolderToggle: ToggleComponent;
     private filesToggle: ToggleComponent;
+    private inheritanceSetting: Setting;
+    private inheritanceDropdown: DropdownComponent;
 
     constructor(
         app: App,
@@ -22,7 +26,7 @@ export class ColorSettingsModal extends Modal {
         private readonly onClosed?: () => void
     ) {
         super(app);
-        this.style = { ...(plugin.settings.styles[filePath] || {}) };
+        this.style = normalizeStyle(plugin.settings.styles[filePath] || {});
     }
 
     onOpen(): void {
@@ -36,9 +40,11 @@ export class ColorSettingsModal extends Modal {
 
         const previewSection = contentEl.createDiv('preview-section');
         this.previewEl = previewSection.createDiv('preview-item');
-        this.previewEl.setAttribute('data-path', this.filePath);
         const fileName = this.filePath.split('/').pop() || this.filePath;
         this.previewEl.createSpan().setText(fileName);
+
+        this.childPreviewEl = previewSection.createDiv('preview-item preview-item--nested');
+        this.childPreviewEl.createSpan().setText('Nested item');
         this.updatePreview();
 
         this.bgColorControl = addColorSetting(
@@ -104,6 +110,8 @@ export class ColorSettingsModal extends Modal {
                 toggle.setValue(this.style.applyToSubfolders ?? false)
                     .onChange(value => {
                         this.style.applyToSubfolders = value;
+                        this.updateInheritanceVisibility();
+                        this.updatePreview();
                     });
             });
 
@@ -114,8 +122,26 @@ export class ColorSettingsModal extends Modal {
                 toggle.setValue(this.style.applyToFiles ?? false)
                     .onChange(value => {
                         this.style.applyToFiles = value;
+                        this.updateInheritanceVisibility();
+                        this.updatePreview();
                     });
             });
+
+        this.inheritanceSetting = new Setting(contentEl)
+            .setName('Inherited child style')
+            .setDesc('How this style applies to nested folders and files.')
+            .addDropdown(dropdown => {
+                this.inheritanceDropdown = dropdown;
+                dropdown.addOption('full', 'Full style');
+                dropdown.addOption('accentText', 'Text accent only');
+                dropdown.setValue(getInheritanceMode(this.style));
+                return dropdown.onChange(value => {
+                    this.style.inheritanceMode = value as InheritanceMode;
+                    delete this.style.useInversionScheme;
+                    this.updatePreview();
+                });
+            });
+        this.updateInheritanceVisibility();
 
         if (Object.keys(this.plugin.settings.presets).length > 0) {
             new Setting(contentEl)
@@ -127,7 +153,7 @@ export class ColorSettingsModal extends Modal {
                     });
                     return dropdown.onChange(value => {
                         if (!value) return;
-                        this.style = { ...this.plugin.settings.presets[value] };
+                        this.style = normalizeStyle(this.plugin.settings.presets[value]);
                         this.updateControls();
                         this.updatePreview();
                     });
@@ -201,10 +227,26 @@ export class ColorSettingsModal extends Modal {
         this.opacitySlider?.setValue(this.style.opacity ?? 1);
         this.subfolderToggle?.setValue(this.style.applyToSubfolders ?? false);
         this.filesToggle?.setValue(this.style.applyToFiles ?? false);
+        this.inheritanceDropdown?.setValue(getInheritanceMode(this.style));
+        this.updateInheritanceVisibility();
+    }
+
+    private updateInheritanceVisibility(): void {
+        this.inheritanceSetting.settingEl.toggle(
+            Boolean(this.style.applyToSubfolders || this.style.applyToFiles)
+        );
     }
 
     private updatePreview(): void {
         applyPreviewStyle(this.previewEl, this.style);
+
+        const showChildPreview = Boolean(
+            this.style.applyToSubfolders || this.style.applyToFiles
+        );
+        this.childPreviewEl.style.display = showChildPreview ? '' : 'none';
+        if (showChildPreview) {
+            applyPreviewStyle(this.childPreviewEl, getInheritedStyle(this.style));
+        }
     }
 
     private async saveChanges(): Promise<void> {

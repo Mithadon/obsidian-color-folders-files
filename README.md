@@ -23,6 +23,7 @@ New in version 1.4.0:
 - Save and apply style presets
 - Works in both light and dark themes
 - Apply styles to subfolders and contained files (optional)
+- Choose how nested items inherit styling: full style or text accent only
 
 ## Usage
 
@@ -36,6 +37,7 @@ New in version 1.4.0:
    - Opacity
    - Apply to subfolders (optional)
    - Apply to files (optional)
+   - Inherited child style: full style or text accent only (when applying to nested items)
 4. Click "Apply changes" to save
 
 ### Presets
@@ -79,6 +81,10 @@ for example: \vault\.obsidian\plugins\color-folders-files
 2. Fix bug where changing a parent folder without "apply to subfolders" removes styling from subfolders. 
 3. Apply to subfolders should apply once, not in perpetuity. *Debatable
 4. Fix bug where modal preview does not update if only text color is changed
+
+## Credits
+
+Thanks to [Gleb Molaev](https://github.com/glebm814) for exploring depth-ordered styling and an alternate color inheritance scheme in their fork of this plugin. This version builds on those ideas with a generalized inheritance option.
 
 ## Support
 

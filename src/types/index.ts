@@ -1,5 +1,7 @@
 import { EventRef } from 'obsidian';
 
+export type InheritanceMode = 'full' | 'accentText';
+
 export interface StyleSettings {
     backgroundColor?: string;
     textColor?: string;
@@ -8,6 +10,9 @@ export interface StyleSettings {
     opacity?: number;
     applyToSubfolders?: boolean;
     applyToFiles?: boolean;
+    inheritanceMode?: InheritanceMode;
+    /** @deprecated Legacy option from glebm814's fork; mapped to inheritanceMode. */
+    useInversionScheme?: boolean;
 }
 
 export interface ColorFolderSettings {

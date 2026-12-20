@@ -3,6 +3,7 @@ import { ColorFolderPluginInterface, InheritanceMode, StyleSettings } from '../t
 import { DEFAULT_BACKGROUND_COLOR, DEFAULT_TEXT_COLOR } from '../constants';
 import { addColorSetting, ColorControl } from '../ui/colorSetting';
 import { applyPreviewStyle } from '../ui/preview';
+import { updateRecentColors } from '../ui/recentColors';
 import { getInheritanceMode, getInheritedStyle, normalizeStyle } from '../core/inheritance';
 
 export class ColorSettingsModal extends Modal {
@@ -18,6 +19,10 @@ export class ColorSettingsModal extends Modal {
     private filesToggle: ToggleComponent;
     private inheritanceSetting: Setting;
     private inheritanceDropdown: DropdownComponent;
+    private joinBackgroundsSetting: Setting;
+    private joinBackgroundsToggle: ToggleComponent;
+    private indentBackgroundsSetting: Setting;
+    private indentBackgroundsToggle: ToggleComponent;
     private updatingControls = false;
 
     constructor(
@@ -62,7 +67,10 @@ export class ColorSettingsModal extends Modal {
                 }
                 this.updatePreview();
             },
-            { clearable: true }
+            {
+                clearable: true,
+                recentColors: this.plugin.settings.recentColors ?? []
+            }
         );
 
         this.textColorControl = addColorSetting(
@@ -79,7 +87,10 @@ export class ColorSettingsModal extends Modal {
                 }
                 this.updatePreview();
             },
-            { clearable: true }
+            {
+                clearable: true,
+                recentColors: this.plugin.settings.recentColors ?? []
+            }
         );
 
         new Setting(contentEl)
@@ -157,8 +168,41 @@ export class ColorSettingsModal extends Modal {
                     if (this.updatingControls) return;
                     this.style.inheritanceMode = value as InheritanceMode;
                     delete this.style.useInversionScheme;
+                    this.updateInheritanceVisibility();
                     this.updatePreview();
                 });
+            });
+
+        this.joinBackgroundsSetting = new Setting(contentEl)
+            .setName('Join nested backgrounds')
+            .setDesc('Remove gaps and rounded corners so nested rows form one continuous block.')
+            .addToggle(toggle => {
+                this.joinBackgroundsToggle = toggle;
+                toggle.setValue(this.style.joinChildBackgrounds ?? false)
+                    .onChange(value => {
+                        if (this.updatingControls) return;
+                        if (value) {
+                            this.style.joinChildBackgrounds = true;
+                        } else {
+                            delete this.style.joinChildBackgrounds;
+                        }
+                    });
+            });
+
+        this.indentBackgroundsSetting = new Setting(contentEl)
+            .setName('Indent nested backgrounds')
+            .setDesc('Clip nested backgrounds to their indentation level so tree guides stay visible.')
+            .addToggle(toggle => {
+                this.indentBackgroundsToggle = toggle;
+                toggle.setValue(this.style.indentNestedBackgrounds ?? false)
+                    .onChange(value => {
+                        if (this.updatingControls) return;
+                        if (value) {
+                            this.style.indentNestedBackgrounds = true;
+                        } else {
+                            delete this.style.indentNestedBackgrounds;
+                        }
+                    });
             });
         this.updateInheritanceVisibility();
 
@@ -200,6 +244,10 @@ export class ColorSettingsModal extends Modal {
                     }
 
                     this.plugin.settings.presets[presetName] = { ...this.style };
+                    this.plugin.settings.recentColors = updateRecentColors(
+                        this.plugin.settings.recentColors ?? [],
+                        [this.style.backgroundColor, this.style.textColor]
+                    );
                     if (!this.plugin.settings.presetOrder.includes(presetName)) {
                         this.plugin.settings.presetOrder.push(presetName);
                     }
@@ -249,6 +297,8 @@ export class ColorSettingsModal extends Modal {
             this.subfolderToggle?.setValue(this.style.applyToSubfolders ?? false);
             this.filesToggle?.setValue(this.style.applyToFiles ?? false);
             this.inheritanceDropdown?.setValue(getInheritanceMode(this.style));
+            this.joinBackgroundsToggle?.setValue(this.style.joinChildBackgrounds ?? false);
+            this.indentBackgroundsToggle?.setValue(this.style.indentNestedBackgrounds ?? false);
         } finally {
             this.updatingControls = false;
         }
@@ -256,9 +306,15 @@ export class ColorSettingsModal extends Modal {
     }
 
     private updateInheritanceVisibility(): void {
-        this.inheritanceSetting.settingEl.toggle(
-            Boolean(this.style.applyToSubfolders || this.style.applyToFiles)
+        const hasNestedItems = Boolean(
+            this.style.applyToSubfolders || this.style.applyToFiles
         );
+        const showLayoutOptions =
+            hasNestedItems && getInheritanceMode(this.style) === 'full';
+
+        this.inheritanceSetting.settingEl.toggle(hasNestedItems);
+        this.joinBackgroundsSetting.settingEl.toggle(showLayoutOptions);
+        this.indentBackgroundsSetting.settingEl.toggle(showLayoutOptions);
     }
 
     private updatePreview(): void {
@@ -278,6 +334,10 @@ export class ColorSettingsModal extends Modal {
             delete this.plugin.settings.styles[this.filePath];
         } else {
             this.plugin.settings.styles[this.filePath] = { ...this.style };
+            this.plugin.settings.recentColors = updateRecentColors(
+                this.plugin.settings.recentColors ?? [],
+                [this.style.backgroundColor, this.style.textColor]
+            );
         }
         await this.plugin.saveSettings();
     }

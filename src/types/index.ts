@@ -10,6 +10,8 @@ export interface StyleSettings {
     opacity?: number;
     applyToSubfolders?: boolean;
     applyToFiles?: boolean;
+    joinChildBackgrounds?: boolean;
+    indentNestedBackgrounds?: boolean;
     inheritanceMode?: InheritanceMode;
     /** @deprecated Legacy option from glebm814's fork; mapped to inheritanceMode. */
     useInversionScheme?: boolean;
@@ -19,6 +21,7 @@ export interface ColorFolderSettings {
     styles: Record<string, StyleSettings>;
     presets: Record<string, StyleSettings>;
     presetOrder: string[];
+    recentColors: string[];
 }
 
 export interface ColorFolderPluginInterface {

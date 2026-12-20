@@ -31,7 +31,8 @@ export default class ColorFolderPlugin extends Plugin implements ColorFolderPlug
         this.settings = {
             styles: { ...(data?.styles ?? {}) },
             presets: { ...(data?.presets ?? {}) },
-            presetOrder: Array.isArray(data?.presetOrder) ? [...data.presetOrder] : []
+            presetOrder: Array.isArray(data?.presetOrder) ? [...data.presetOrder] : [],
+            recentColors: Array.isArray(data?.recentColors) ? [...data.recentColors] : []
         };
     }
 

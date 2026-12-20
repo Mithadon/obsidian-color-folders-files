@@ -1,5 +1,5 @@
 import { StyleSettings } from '../types';
-import { getInheritedStyle } from './inheritance';
+import { getInheritanceMode, getInheritedStyle } from './inheritance';
 
 const HOVER_AMOUNT = 20;
 const HOVER_OPACITY_BOOST = 0.15;
@@ -109,21 +109,41 @@ export class StyleManager {
             addStyledSelector(rules, previewSelector, style);
 
             const inheritedStyle = getInheritedStyle(style);
+            const childSelectors: string[] = [];
 
             if (style.applyToSubfolders) {
-                addStyledSelector(
-                    rules,
-                    `.nav-folder-title[data-path^="${escapedPath}/"]`,
-                    inheritedStyle
-                );
+                childSelectors.push(`.nav-folder-title[data-path^="${escapedPath}/"]`);
             }
 
             if (style.applyToFiles) {
-                addStyledSelector(
-                    rules,
-                    `.nav-file-title[data-path^="${escapedPath}/"]`,
-                    inheritedStyle
-                );
+                childSelectors.push(`.nav-file-title[data-path^="${escapedPath}/"]`);
+            }
+
+            for (const childSelector of childSelectors) {
+                addStyledSelector(rules, childSelector, inheritedStyle);
+            }
+
+            if (
+                style.backgroundColor &&
+                childSelectors.length > 0 &&
+                getInheritanceMode(style) === 'full'
+            ) {
+                if (style.joinChildBackgrounds) {
+                    for (const selector of [folderSelector, fileSelector, ...childSelectors]) {
+                        addRule(rules, selector, [
+                            'margin-bottom: 0 !important;',
+                            'border-radius: 0 !important;'
+                        ]);
+                    }
+                }
+
+                if (style.indentNestedBackgrounds) {
+                    for (const childSelector of childSelectors) {
+                        addRule(rules, childSelector, [
+                            'background-clip: content-box !important;'
+                        ]);
+                    }
+                }
             }
         }
 

@@ -6,6 +6,7 @@ export interface ColorControl {
 
 export interface ColorSettingOptions {
     clearable?: boolean;
+    recentColors?: string[];
 }
 
 const HEX_COLOR_PATTERN = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
@@ -96,6 +97,24 @@ export function addColorSetting(
             text: 'Clear',
             attr: { 'aria-label': `Clear ${name.toLowerCase()}` }
         }).addEventListener('click', () => applyValue(undefined));
+    }
+
+    const recentColors = options.recentColors ?? [];
+    if (recentColors.length > 0) {
+        setting.settingEl.addClass('has-recent-colors');
+        const recentContainer = setting.settingEl.createDiv('recent-colors');
+        for (const color of recentColors) {
+            const swatch = recentContainer.createEl('button', {
+                type: 'button',
+                cls: 'recent-color-swatch',
+                attr: {
+                    'aria-label': `Use color ${color}`,
+                    title: color
+                }
+            });
+            swatch.style.setProperty('background-color', color);
+            swatch.addEventListener('click', () => applyValue(color));
+        }
     }
 
     return {

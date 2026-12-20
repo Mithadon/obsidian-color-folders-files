@@ -3,6 +3,7 @@ import { ColorFolderPluginInterface, ColorFolderSettings, StyleSettings } from '
 import { DEFAULT_BACKGROUND_COLOR, DEFAULT_TEXT_COLOR } from '../constants';
 import { addColorSetting, ColorControl } from '../ui/colorSetting';
 import { applyPreviewStyle } from '../ui/preview';
+import { updateRecentColors } from '../ui/recentColors';
 
 export class ColorSettingsTab extends PluginSettingTab {
     private presetStyle: StyleSettings;
@@ -91,7 +92,10 @@ export class ColorSettingsTab extends PluginSettingTab {
                 }
                 this.updatePreview(previewEl);
             },
-            { clearable: true }
+            {
+                clearable: true,
+                recentColors: this.plugin.settings.recentColors ?? []
+            }
         );
 
         this.textColorControl = addColorSetting(
@@ -108,7 +112,10 @@ export class ColorSettingsTab extends PluginSettingTab {
                 }
                 this.updatePreview(previewEl);
             },
-            { clearable: true }
+            {
+                clearable: true,
+                recentColors: this.plugin.settings.recentColors ?? []
+            }
         );
 
         new Setting(containerEl)
@@ -175,6 +182,10 @@ export class ColorSettingsTab extends PluginSettingTab {
                     }
 
                     this.plugin.settings.presets[presetName] = { ...this.presetStyle };
+                    this.plugin.settings.recentColors = updateRecentColors(
+                        this.plugin.settings.recentColors ?? [],
+                        [this.presetStyle.backgroundColor, this.presetStyle.textColor]
+                    );
                     if (!this.plugin.settings.presetOrder.includes(presetName)) {
                         this.plugin.settings.presetOrder.push(presetName);
                     }
@@ -320,6 +331,9 @@ export class ColorSettingsTab extends PluginSettingTab {
                     presets: { ...imported.presets },
                     presetOrder: Array.isArray(imported.presetOrder)
                         ? [...imported.presetOrder]
+                        : [],
+                    recentColors: Array.isArray(imported.recentColors)
+                        ? [...imported.recentColors]
                         : []
                 };
                 this.syncPresetOrder();

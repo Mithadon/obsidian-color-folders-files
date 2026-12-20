@@ -31,6 +31,8 @@ Highlights from version 1.4.0:
 - Works in both light and dark themes
 - Apply styles to subfolders and contained files (optional)
 - Choose how nested items inherit styling: full style or text accent only (uses the parent's background color as the child text color)
+- Join nested backgrounds into one continuous block or indent them to keep folder levels and tree guides visible
+- Clear colors to remove a background or text color, use 3/4/6/8-digit hex colors with alpha, and reuse recent colors
 
 ## Usage
 
@@ -45,6 +47,7 @@ Highlights from version 1.4.0:
    - Apply to subfolders (optional)
    - Apply to files (optional)
    - Inherited child style: full style or text accent only (when applying to nested items)
+   - Join / indent nested backgrounds (when inheriting the full style)
 4. Click "Apply changes" to save
 
 ### Presets

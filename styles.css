@@ -109,6 +109,32 @@ body.theme-dark .preview-item.preview-item--has-background:hover {
     background-color: var(--interactive-hover);
 }
 
+.setting-item.has-recent-colors {
+    flex-wrap: wrap;
+}
+
+.recent-colors {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+    width: 100%;
+    margin-top: 4px;
+}
+
+.recent-color-swatch {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--radius-s);
+    cursor: pointer;
+}
+
+.recent-color-swatch:hover {
+    border-color: var(--interactive-accent);
+}
+
 /* Button styles */
 .modal.color-folders-files-modal button.mod-cta {
     background-color: var(--interactive-accent);

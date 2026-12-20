@@ -12,11 +12,14 @@
 
 - Clear buttons for background and text colors, allowing an item to have no background while keeping other styling.
 - Hex color inputs now accept 3-, 4-, 6-, and 8-digit hex values, including alpha transparency.
+- Recent-color swatches in the color settings, remembering the last 10 colors applied or saved in presets.
+- New nested-background layout options: **Join nested backgrounds** to remove gaps between nested rows, and **Indent nested backgrounds** to keep tree guides and nesting levels visible.
 - Styles now follow renamed files and folders, including styles stored for their nested items.
 
 ### Changed
 
 - Styled items now show an accent outline when active/selected so the selected note remains easy to identify.
+- Inherited styles can now be joined into a continuous block or indented to preserve visual hierarchy.
 
 ## 1.5.0 — 2026-12-20
 

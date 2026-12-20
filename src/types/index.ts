@@ -22,6 +22,8 @@ export interface ColorFolderSettings {
     presets: Record<string, StyleSettings>;
     presetOrder: string[];
     recentColors: string[];
+    autoAssignNewNotes: boolean;
+    autoColorPalette: string[];
 }
 
 export interface ColorFolderPluginInterface {
@@ -31,5 +33,6 @@ export interface ColorFolderPluginInterface {
     };
     saveSettings(): Promise<void>;
     confirmOverwritePreset(name: string): Promise<boolean>;
+    assignColorsToUncoloredNotes(): Promise<number>;
     registerEvent(event: EventRef): void;
 }

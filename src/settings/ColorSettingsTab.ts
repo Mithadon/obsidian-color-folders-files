@@ -1,9 +1,10 @@
 import { App, Notice, Plugin, PluginSettingTab, Setting, SliderComponent, TextComponent, ToggleComponent } from 'obsidian';
 import { ColorFolderPluginInterface, ColorFolderSettings, StyleSettings } from '../types';
-import { DEFAULT_BACKGROUND_COLOR, DEFAULT_TEXT_COLOR } from '../constants';
+import { DEFAULT_AUTO_COLORS, DEFAULT_BACKGROUND_COLOR, DEFAULT_TEXT_COLOR } from '../constants';
 import { addColorSetting, ColorControl } from '../ui/colorSetting';
 import { applyPreviewStyle } from '../ui/preview';
 import { updateRecentColors } from '../ui/recentColors';
+import { normalizePaletteColor, normalizePaletteColors } from '../utils/colors';
 
 export class ColorSettingsTab extends PluginSettingTab {
     private presetStyle: StyleSettings;
@@ -205,6 +206,8 @@ export class ColorSettingsTab extends PluginSettingTab {
             this.renderPreset(presetsContainer, name, preset);
         });
 
+        this.renderAutoColorSection(containerEl);
+
         new Setting(containerEl).setHeading().setName('Import/export');
 
         const importExportContainer = containerEl.createDiv('settings-import-export');
@@ -214,6 +217,125 @@ export class ColorSettingsTab extends PluginSettingTab {
 
         importExportContainer.createEl('button', { text: 'Export' })
             .addEventListener('click', () => this.exportSettings());
+    }
+
+    private renderAutoColorSection(containerEl: HTMLElement): void {
+        new Setting(containerEl).setHeading().setName('Automatic colors');
+
+        new Setting(containerEl)
+            .setName('Auto-color new notes')
+            .setDesc('Automatically assign a palette color to newly created Markdown notes.')
+            .addToggle(toggle => {
+                toggle.setValue(this.plugin.settings.autoAssignNewNotes)
+                    .onChange(async value => {
+                        this.plugin.settings.autoAssignNewNotes = value;
+                        await this.plugin.saveSettings();
+                    });
+            });
+
+        new Setting(containerEl)
+            .setName('Color palette')
+            .setDesc('Colors used for automatic note coloring. Text color is chosen automatically for contrast.');
+
+        const paletteContainer = containerEl.createDiv('auto-color-palette');
+        const palette = normalizePaletteColors(
+            this.plugin.settings.autoColorPalette,
+            DEFAULT_AUTO_COLORS
+        );
+
+        palette.forEach((color, index) => {
+            const row = paletteContainer.createDiv('auto-color-row');
+            const picker = row.createEl('input', {
+                type: 'color',
+                cls: 'auto-color-picker',
+                value: color
+            });
+            const hexInput = row.createEl('input', {
+                type: 'text',
+                cls: 'color-hex-input',
+                value: color
+            });
+
+            picker.addEventListener('change', async () => {
+                const updated = [...this.plugin.settings.autoColorPalette];
+                updated[index] = picker.value.toLowerCase();
+                hexInput.value = updated[index];
+                this.plugin.settings.autoColorPalette = normalizePaletteColors(
+                    updated,
+                    DEFAULT_AUTO_COLORS
+                );
+                await this.plugin.saveSettings();
+            });
+
+            hexInput.addEventListener('change', async () => {
+                const normalized = normalizePaletteColor(hexInput.value);
+                if (!normalized) {
+                    hexInput.value = picker.value;
+                    new Notice('Enter a 3- or 6-digit hex color');
+                    return;
+                }
+                const updated = [...this.plugin.settings.autoColorPalette];
+                updated[index] = normalized;
+                picker.value = normalized;
+                hexInput.value = normalized;
+                this.plugin.settings.autoColorPalette = normalizePaletteColors(
+                    updated,
+                    DEFAULT_AUTO_COLORS
+                );
+                await this.plugin.saveSettings();
+            });
+
+            row.createEl('button', {
+                type: 'button',
+                text: 'Remove',
+                cls: 'auto-color-remove'
+            }).addEventListener('click', async () => {
+                if (this.plugin.settings.autoColorPalette.length <= 1) {
+                    new Notice('Keep at least one palette color');
+                    return;
+                }
+                const updated = [...this.plugin.settings.autoColorPalette];
+                updated.splice(index, 1);
+                this.plugin.settings.autoColorPalette = normalizePaletteColors(
+                    updated,
+                    DEFAULT_AUTO_COLORS
+                );
+                await this.plugin.saveSettings();
+                this.display();
+            });
+        });
+
+        paletteContainer.createEl('button', {
+            type: 'button',
+            text: 'Add color',
+            cls: 'auto-color-add'
+        }).addEventListener('click', async () => {
+            const existing = new Set(
+                this.plugin.settings.autoColorPalette.map(color => color.toLowerCase())
+            );
+            const nextColor =
+                DEFAULT_AUTO_COLORS.find(color => !existing.has(color)) || '#cccccc';
+            this.plugin.settings.autoColorPalette = [
+                ...this.plugin.settings.autoColorPalette,
+                nextColor
+            ];
+            await this.plugin.saveSettings();
+            this.display();
+        });
+
+        new Setting(containerEl)
+            .setName('Color uncolored notes')
+            .setDesc('Assign random palette colors to all uncolored Markdown notes in this vault.')
+            .addButton(button => button
+                .setButtonText('Assign colors')
+                .onClick(async () => {
+                    const count = await this.plugin.assignColorsToUncoloredNotes();
+                    new Notice(
+                        count === 0
+                            ? 'No uncolored notes found'
+                            : `Colored ${count} note${count === 1 ? '' : 's'}`
+                    );
+                }));
     }
 
     private renderPreset(containerEl: HTMLElement, name: string, preset: StyleSettings): void {
@@ -334,7 +456,12 @@ export class ColorSettingsTab extends PluginSettingTab {
                         : [],
                     recentColors: Array.isArray(imported.recentColors)
                         ? [...imported.recentColors]
-                        : []
+                        : [],
+                    autoAssignNewNotes: Boolean(imported.autoAssignNewNotes),
+                    autoColorPalette: normalizePaletteColors(
+                        imported.autoColorPalette,
+                        DEFAULT_AUTO_COLORS
+                    )
                 };
                 this.syncPresetOrder();
                 await this.plugin.saveSettings();

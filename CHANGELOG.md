@@ -13,6 +13,7 @@
 - Clear buttons for background and text colors, allowing an item to have no background while keeping other styling.
 - Hex color inputs now accept 3-, 4-, 6-, and 8-digit hex values, including alpha transparency.
 - Recent-color swatches in the color settings, remembering the last 10 colors applied or saved in presets.
+- Automatic note coloring: optional auto-coloring for new Markdown notes, an editable color palette with contrast-aware text colors, and an **Assign colors** action/command for all uncolored notes in the vault.
 - New nested-background layout options: **Join nested backgrounds** to remove gaps between nested rows, and **Indent nested backgrounds** to keep tree guides and nesting levels visible.
 - Styles now follow renamed files and folders, including styles stored for their nested items.
 

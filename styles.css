@@ -135,6 +135,47 @@ body.theme-dark .preview-item.preview-item--has-background:hover {
     border-color: var(--interactive-accent);
 }
 
+.auto-color-palette {
+    margin: 4px 0 12px;
+}
+
+.auto-color-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0;
+}
+
+.auto-color-picker {
+    width: 36px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
+.auto-color-add,
+.auto-color-remove {
+    padding: 2px 6px;
+    height: 24px;
+    font-size: var(--font-ui-smaller);
+    border-radius: var(--radius-s);
+    background-color: var(--interactive-normal);
+    color: var(--text-normal);
+    border: none;
+    cursor: pointer;
+}
+
+.auto-color-add:hover,
+.auto-color-remove:hover {
+    background-color: var(--interactive-hover);
+}
+
+.auto-color-add {
+    margin-top: 4px;
+}
+
 /* Button styles */
 .modal.color-folders-files-modal button.mod-cta {
     background-color: var(--interactive-accent);

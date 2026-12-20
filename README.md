@@ -33,6 +33,7 @@ Highlights from version 1.4.0:
 - Choose how nested items inherit styling: full style or text accent only (uses the parent's background color as the child text color)
 - Join nested backgrounds into one continuous block or indent them to keep folder levels and tree guides visible
 - Clear colors to remove a background or text color, use 3/4/6/8-digit hex colors with alpha, and reuse recent colors
+- Automatic note coloring with a customizable palette: optionally color new Markdown notes and assign colors to uncolored notes from settings or the command palette
 
 ## Usage
 

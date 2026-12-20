@@ -1,4 +1,4 @@
-import { App, Menu, TAbstractFile } from 'obsidian';
+import { App, Menu, Notice, TAbstractFile, TFolder } from 'obsidian';
 import { ColorSettingsModal } from '../modals/ColorSettingsModal';
 import { ColorFolderPluginInterface, StyleSettings } from '../types';
 
@@ -54,6 +54,37 @@ export class EventManager {
                 .setIcon('palette')
                 .onClick(() => this.openStyleModal(file.path));
         });
+
+        if (file instanceof TFolder && file.path && file.path !== '/') {
+            menu.addItem(item => {
+                item
+                    .setTitle('Clear nested styles')
+                    .setIcon('eraser')
+                    .onClick(() => {
+                        void this.clearNestedStyles(file.path);
+                    });
+            });
+        }
+    }
+
+    private async clearNestedStyles(folderPath: string): Promise<void> {
+        const prefix = `${folderPath}/`;
+        let removed = 0;
+
+        for (const path of Object.keys(this.plugin.settings.styles)) {
+            if (path.startsWith(prefix)) {
+                delete this.plugin.settings.styles[path];
+                removed++;
+            }
+        }
+
+        if (removed === 0) {
+            new Notice('No nested styles found');
+            return;
+        }
+
+        await this.plugin.saveSettings();
+        new Notice(`Removed ${removed} nested style${removed === 1 ? '' : 's'}`);
     }
 
     private openStyleModal(filePath: string): void {

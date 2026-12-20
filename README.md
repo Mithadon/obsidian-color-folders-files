@@ -32,6 +32,7 @@ Highlights from version 1.4.0:
 - Apply styles to subfolders and contained files (optional)
 - Choose how nested items inherit styling: full style or text accent only (uses the parent's background color as the child text color)
 - Join nested backgrounds into one continuous block or indent them to keep folder levels and tree guides visible
+- Right-click a folder and choose **Clear nested styles** to remove styles from its children
 - Clear colors to remove a background or text color, use 3/4/6/8-digit hex colors with alpha, and reuse recent colors
 - Automatic note coloring with a customizable palette: optionally color new Markdown notes and assign colors to uncolored notes from settings or the command palette
 
@@ -50,6 +51,10 @@ Highlights from version 1.4.0:
    - Inherited child style: full style or text accent only (when applying to nested items)
    - Join / indent nested backgrounds (when inheriting the full style)
 4. Click "Apply changes" to save
+
+### Clearing nested styles
+
+To remove styles from all items inside a folder while keeping the folder's own style, right-click the folder and choose **Clear nested styles**.
 
 ### Presets
 

@@ -2,13 +2,20 @@
 
 Customize the appearance of folders and files in Obsidian through an easy-to-use context menu with color picker and style options.
 
-The aim is to provide a more robust, customizeable, plugin-based solution inspired
+The aim is to provide a more robust, customizable, plugin-based solution inspired
 by .css snippet applications like https://github.com/CyanVoxel/Obsidian-Colored-Sidebar.
 
 Tested with Obsidian's default theme on Windows and Android. Compatible with the Iconize plugin, which takes precedence (default icon colors are changed with text, while defined icon colors remain).
 
-New in version 1.4.0:
-- !!! New style snippet (custom-file-styles.css) to style filenames based on their extension. Designed to work with the Style Settings plugin (https://github.com/mgmeyers/obsidian-style-settings). Supports a wide number of file types, with default colors matching the common software that use them. You can easily add your own extensions as well by editing the file.
+New in version 1.5.0:
+- New "Inherited child style" option: apply either the full style or just a text accent to nested folders and files
+- Live nested item preview in the styling modal
+- Nested styles now reliably override styles inherited from parent folders
+- Fixed single-preset application, preview updates, and opacity handling
+- Refactored and cleaned up the plugin internals
+
+Highlights from version 1.4.0:
+- New style snippet (custom-file-styles.css) to style filenames based on their extension. Designed to work with the Style Settings plugin (https://github.com/mgmeyers/obsidian-style-settings). Supports a wide number of file types, with default colors matching the common software that use them. You can easily add your own extensions as well by editing the file.
 - Automatic hover styling
 - Settings menu preset selector
 
@@ -23,7 +30,7 @@ New in version 1.4.0:
 - Save and apply style presets
 - Works in both light and dark themes
 - Apply styles to subfolders and contained files (optional)
-- Choose how nested items inherit styling: full style or text accent only
+- Choose how nested items inherit styling: full style or text accent only (uses the parent's background color as the child text color)
 
 ## Usage
 
@@ -78,13 +85,12 @@ for example: \vault\.obsidian\plugins\color-folders-files
 
 ## Future improvements
 1. Apply opacity only to background (not to text, icon, or arrows)
-2. Fix bug where changing a parent folder without "apply to subfolders" removes styling from subfolders. 
+2. Fix bug where changing a parent folder without "apply to subfolders" removes styling from subfolders.
 3. Apply to subfolders should apply once, not in perpetuity. *Debatable
-4. Fix bug where modal preview does not update if only text color is changed
 
 ## Credits
 
-Thanks to [Gleb Molaev](https://github.com/glebm814) for exploring depth-ordered styling and an alternate color inheritance scheme in their fork of this plugin. This version builds on those ideas with a generalized inheritance option.
+Thanks to [Gleb Molaev](https://github.com/glebm814) for exploring depth-ordered styling and an alternate color inheritance scheme in their fork of this plugin. This version builds on those ideas with a generalized inheritance option. Settings using the fork's old "color inversion scheme" flag are migrated automatically.
 
 ## Support
 

@@ -34,20 +34,26 @@
     transition: all 0.2s ease;
 }
 
-/* Preview item style states */
-.preview-item.is-bold {
-    font-weight: bold;
-}
-
-.preview-item.is-italic {
-    font-style: italic;
-}
-
 /* Preview item custom properties */
 .preview-item {
     background-color: var(--preview-bg-color, var(--background-primary));
     color: var(--preview-text-color, var(--text-normal));
+    font-weight: var(--preview-font-weight, normal);
+    font-style: var(--preview-font-style, normal);
     opacity: var(--preview-opacity, 1);
+    transition: background-color 0.1s ease, opacity 0.1s ease;
+}
+
+.preview-item:hover {
+    opacity: var(--preview-hover-opacity, var(--preview-opacity, 1));
+}
+
+body.theme-light .preview-item.preview-item--has-background:hover {
+    background-color: color-mix(in srgb, white 20%, var(--preview-bg-color)) !important;
+}
+
+body.theme-dark .preview-item.preview-item--has-background:hover {
+    background-color: color-mix(in srgb, black 20%, var(--preview-bg-color)) !important;
 }
 
 /* Setting styles */

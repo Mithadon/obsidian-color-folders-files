@@ -1,15 +1,5 @@
 import { EventRef } from 'obsidian';
 
-export interface ColorFolderSettings {
-    styles: {
-        [path: string]: StyleSettings
-    };
-    presets: {
-        [name: string]: StyleSettings
-    };
-    presetOrder: string[];
-}
-
 export interface StyleSettings {
     backgroundColor?: string;
     textColor?: string;
@@ -18,6 +8,12 @@ export interface StyleSettings {
     opacity?: number;
     applyToSubfolders?: boolean;
     applyToFiles?: boolean;
+}
+
+export interface ColorFolderSettings {
+    styles: Record<string, StyleSettings>;
+    presets: Record<string, StyleSettings>;
+    presetOrder: string[];
 }
 
 export interface ColorFolderPluginInterface {

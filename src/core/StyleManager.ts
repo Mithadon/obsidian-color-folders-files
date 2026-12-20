@@ -1,262 +1,114 @@
 import { StyleSettings } from '../types';
 
+const HOVER_AMOUNT = 20;
+const HOVER_OPACITY_BOOST = 0.15;
+
+function escapeAttributeValue(value: string): string {
+    return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
+function buildDeclarations(style: StyleSettings): string[] {
+    const declarations: string[] = [];
+
+    if (style.backgroundColor) {
+        declarations.push(`background-color: ${style.backgroundColor} !important;`);
+    }
+    if (style.textColor) {
+        declarations.push(`color: ${style.textColor} !important;`);
+    }
+    if (style.isBold) {
+        declarations.push('font-weight: bold !important;');
+    }
+    if (style.isItalic) {
+        declarations.push('font-style: italic !important;');
+    }
+    if (typeof style.opacity === 'number') {
+        declarations.push(`opacity: ${style.opacity} !important;`);
+    }
+
+    return declarations;
+}
+
+function addRule(rules: string[], selector: string, declarations: string[]): void {
+    if (declarations.length === 0) return;
+    rules.push(`${selector} {\n    ${declarations.join('\n    ')}\n}`);
+}
+
+function addStyledSelector(rules: string[], selector: string, style: StyleSettings): void {
+    addRule(rules, selector, buildDeclarations(style));
+
+    const hoverDeclarations: string[] = [];
+    if (style.textColor) {
+        hoverDeclarations.push(`color: ${style.textColor} !important;`);
+    }
+    if (typeof style.opacity === 'number') {
+        const hoverOpacity = Math.min(1, style.opacity + HOVER_OPACITY_BOOST);
+        hoverDeclarations.push(`opacity: ${hoverOpacity} !important;`);
+    }
+    addRule(rules, `${selector}:hover`, hoverDeclarations);
+
+    if (style.backgroundColor) {
+        const hoverColor = (mix: string) =>
+            `color-mix(in srgb, ${mix} ${HOVER_AMOUNT}%, ${style.backgroundColor})`;
+
+        addRule(rules, `body.theme-light ${selector}:hover`, [
+            `background-color: ${hoverColor('white')} !important;`
+        ]);
+        addRule(rules, `body.theme-dark ${selector}:hover`, [
+            `background-color: ${hoverColor('black')} !important;`
+        ]);
+    }
+}
+
 export class StyleManager {
-    private styleEl: HTMLStyleElement;
+    private readonly styleEl: HTMLStyleElement;
 
     constructor() {
         this.styleEl = document.createElement('style');
         document.head.appendChild(this.styleEl);
     }
 
-    updateStyles(styles: { [path: string]: StyleSettings }) {
-        const cssRules: string[] = [];
-
-        // Add base transitions
-        cssRules.push(`
-            .nav-folder-title,
-            .nav-file-title,
-            .preview-item {
-                transition: background-color 0.1s ease, opacity 0.1s ease !important;
-            }
-        `);
+    updateStyles(styles: Record<string, StyleSettings>): void {
+        const rules: string[] = [
+            `
+.nav-folder-title,
+.nav-file-title,
+.preview-item {
+    transition: background-color 0.1s ease, opacity 0.1s ease !important;
+}`.trim()
+        ];
 
         for (const [path, style] of Object.entries(styles)) {
-            const escapedPath = CSS.escape(path);
+            const escapedPath = escapeAttributeValue(path);
+            const folderSelector = `.nav-folder-title[data-path="${escapedPath}"]`;
+            const fileSelector = `.nav-file-title[data-path="${escapedPath}"]`;
+            const previewSelector = `.preview-item[data-path="${escapedPath}"]`;
 
-            // Folder rules
-            if (style.backgroundColor) {
-                cssRules.push(`
-                    .nav-folder-title[data-path="${escapedPath}"] {
-                        background-color: ${style.backgroundColor} !important;
-                    }
+            addStyledSelector(rules, folderSelector, style);
+            addStyledSelector(rules, fileSelector, style);
+            addStyledSelector(rules, previewSelector, style);
 
-                    /* Light mode: lighten on hover */
-                    body.theme-light .nav-folder-title[data-path="${escapedPath}"]:hover {
-                        background-color: color-mix(in srgb, white 20%, ${style.backgroundColor}) !important;
-                    }
-
-                    /* Dark mode: darken on hover */
-                    body.theme-dark .nav-folder-title[data-path="${escapedPath}"]:hover {
-                        background-color: color-mix(in srgb, black 20%, ${style.backgroundColor}) !important;
-                    }
-                `);
-            }
-
-            if (style.textColor) {
-                cssRules.push(`
-                    .nav-folder-title[data-path="${escapedPath}"],
-                    .nav-folder-title[data-path="${escapedPath}"]:hover {
-                        color: ${style.textColor} !important;
-                    }
-                `);
-            }
-
-            // File rules
-            if (style.backgroundColor) {
-                cssRules.push(`
-                    .nav-file-title[data-path="${escapedPath}"] {
-                        background-color: ${style.backgroundColor} !important;
-                    }
-
-                    /* Light mode: lighten on hover */
-                    body.theme-light .nav-file-title[data-path="${escapedPath}"]:hover {
-                        background-color: color-mix(in srgb, white 20%, ${style.backgroundColor}) !important;
-                    }
-
-                    /* Dark mode: darken on hover */
-                    body.theme-dark .nav-file-title[data-path="${escapedPath}"]:hover {
-                        background-color: color-mix(in srgb, black 20%, ${style.backgroundColor}) !important;
-                    }
-                `);
-            }
-
-            if (style.textColor) {
-                cssRules.push(`
-                    .nav-file-title[data-path="${escapedPath}"],
-                    .nav-file-title[data-path="${escapedPath}"]:hover {
-                        color: ${style.textColor} !important;
-                    }
-                `);
-            }
-
-            // Other styles
-            if (style.isBold) {
-                cssRules.push(`
-                    .nav-folder-title[data-path="${escapedPath}"],
-                    .nav-file-title[data-path="${escapedPath}"] {
-                        font-weight: bold !important;
-                    }
-                `);
-            }
-
-            if (style.isItalic) {
-                cssRules.push(`
-                    .nav-folder-title[data-path="${escapedPath}"],
-                    .nav-file-title[data-path="${escapedPath}"] {
-                        font-style: italic !important;
-                    }
-                `);
-            }
-
-            if (typeof style.opacity === 'number') {
-                cssRules.push(`
-                    .nav-folder-title[data-path="${escapedPath}"],
-                    .nav-file-title[data-path="${escapedPath}"] {
-                        opacity: ${style.opacity} !important;
-                    }
-                    .nav-folder-title[data-path="${escapedPath}"]:hover,
-                    .nav-file-title[data-path="${escapedPath}"]:hover {
-                        opacity: ${Math.min(1, style.opacity + 0.15)} !important;
-                    }
-                `);
-            }
-
-            // Subfolders
             if (style.applyToSubfolders) {
-                if (style.backgroundColor) {
-                    cssRules.push(`
-                        .nav-folder-title[data-path^="${escapedPath}/"] {
-                            background-color: ${style.backgroundColor} !important;
-                        }
-
-                        /* Light mode: lighten on hover */
-                        body.theme-light .nav-folder-title[data-path^="${escapedPath}/"]:hover {
-                            background-color: color-mix(in srgb, white 20%, ${style.backgroundColor}) !important;
-                        }
-
-                        /* Dark mode: darken on hover */
-                        body.theme-dark .nav-folder-title[data-path^="${escapedPath}/"]:hover {
-                            background-color: color-mix(in srgb, black 20%, ${style.backgroundColor}) !important;
-                        }
-                    `);
-                }
-
-                if (style.textColor) {
-                    cssRules.push(`
-                        .nav-folder-title[data-path^="${escapedPath}/"],
-                        .nav-folder-title[data-path^="${escapedPath}/"]:hover {
-                            color: ${style.textColor} !important;
-                        }
-                    `);
-                }
-
-                if (style.isBold) {
-                    cssRules.push(`
-                        .nav-folder-title[data-path^="${escapedPath}/"] {
-                            font-weight: bold !important;
-                        }
-                    `);
-                }
-
-                if (style.isItalic) {
-                    cssRules.push(`
-                        .nav-folder-title[data-path^="${escapedPath}/"] {
-                            font-style: italic !important;
-                        }
-                    `);
-                }
-
-                if (typeof style.opacity === 'number') {
-                    cssRules.push(`
-                        .nav-folder-title[data-path^="${escapedPath}/"] {
-                            opacity: ${style.opacity} !important;
-                        }
-                        .nav-folder-title[data-path^="${escapedPath}/"]:hover {
-                            opacity: ${Math.min(1, style.opacity + 0.15)} !important;
-                        }
-                    `);
-                }
+                addStyledSelector(
+                    rules,
+                    `.nav-folder-title[data-path^="${escapedPath}/"]`,
+                    style
+                );
             }
 
-            // Files
             if (style.applyToFiles) {
-                if (style.backgroundColor) {
-                    cssRules.push(`
-                        .nav-file-title[data-path^="${escapedPath}/"] {
-                            background-color: ${style.backgroundColor} !important;
-                        }
-
-                        /* Light mode: lighten on hover */
-                        body.theme-light .nav-file-title[data-path^="${escapedPath}/"]:hover {
-                            background-color: color-mix(in srgb, white 20%, ${style.backgroundColor}) !important;
-                        }
-
-                        /* Dark mode: darken on hover */
-                        body.theme-dark .nav-file-title[data-path^="${escapedPath}/"]:hover {
-                            background-color: color-mix(in srgb, black 20%, ${style.backgroundColor}) !important;
-                        }
-                    `);
-                }
-
-                if (style.textColor) {
-                    cssRules.push(`
-                        .nav-file-title[data-path^="${escapedPath}/"],
-                        .nav-file-title[data-path^="${escapedPath}/"]:hover {
-                            color: ${style.textColor} !important;
-                        }
-                    `);
-                }
-
-                if (style.isBold) {
-                    cssRules.push(`
-                        .nav-file-title[data-path^="${escapedPath}/"] {
-                            font-weight: bold !important;
-                        }
-                    `);
-                }
-
-                if (style.isItalic) {
-                    cssRules.push(`
-                        .nav-file-title[data-path^="${escapedPath}/"] {
-                            font-style: italic !important;
-                        }
-                    `);
-                }
-
-                if (typeof style.opacity === 'number') {
-                    cssRules.push(`
-                        .nav-file-title[data-path^="${escapedPath}/"] {
-                            opacity: ${style.opacity} !important;
-                        }
-                        .nav-file-title[data-path^="${escapedPath}/"]:hover {
-                            opacity: ${Math.min(1, style.opacity + 0.15)} !important;
-                        }
-                    `);
-                }
-            }
-
-            // Preview items with hover
-            if (style.backgroundColor) {
-                cssRules.push(`
-                    .preview-item[data-path="${escapedPath}"] {
-                        background-color: ${style.backgroundColor} !important;
-                        ${style.textColor ? `color: ${style.textColor} !important;` : ''}
-                        ${style.isBold ? 'font-weight: bold !important;' : ''}
-                        ${style.isItalic ? 'font-style: italic !important;' : ''}
-                        ${typeof style.opacity === 'number' ? `opacity: ${style.opacity} !important;` : ''}
-                    }
-
-                    /* Light mode: lighten on hover */
-                    body.theme-light .preview-item[data-path="${escapedPath}"]:hover {
-                        background-color: color-mix(in srgb, white 20%, ${style.backgroundColor}) !important;
-                        ${typeof style.opacity === 'number' ? `opacity: ${Math.min(1, style.opacity + 0.15)} !important;` : ''}
-                    }
-
-                    /* Dark mode: darken on hover */
-                    body.theme-dark .preview-item[data-path="${escapedPath}"]:hover {
-                        background-color: color-mix(in srgb, black 20%, ${style.backgroundColor}) !important;
-                        ${typeof style.opacity === 'number' ? `opacity: ${Math.min(1, style.opacity + 0.15)} !important;` : ''}
-                    }
-                `);
+                addStyledSelector(
+                    rules,
+                    `.nav-file-title[data-path^="${escapedPath}/"]`,
+                    style
+                );
             }
         }
 
-        this.styleEl.textContent = cssRules.join('\n');
+        this.styleEl.textContent = rules.join('\n\n');
     }
 
-    cleanup() {
-        if (this.styleEl && this.styleEl.parentNode) {
-            this.styleEl.parentNode.removeChild(this.styleEl);
-        }
+    cleanup(): void {
+        this.styleEl.remove();
     }
 }

@@ -1,76 +1,58 @@
-import { App, Plugin, Modal } from 'obsidian';
+import { Plugin } from 'obsidian';
 import { ColorFolderSettings, ColorFolderPluginInterface } from './types';
-import { DEFAULT_SETTINGS } from './constants';
 import { ColorSettingsTab } from './settings/ColorSettingsTab';
 import { StyleManager } from './core/StyleManager';
 import { EventManager } from './core/EventManager';
+import { ConfirmModal } from './modals/ConfirmModal';
 
 export default class ColorFolderPlugin extends Plugin implements ColorFolderPluginInterface {
     settings: ColorFolderSettings;
     private styleManager: StyleManager;
     private eventManager: EventManager;
 
-    async onload() {
+    async onload(): Promise<void> {
         await this.loadSettings();
-        
-        // Initialize managers
+
         this.styleManager = new StyleManager();
         this.eventManager = new EventManager(this.app, this);
-        
-        // Register events
         this.eventManager.registerEvents();
 
-        // Add settings tab
         this.addSettingTab(new ColorSettingsTab(this.app, this));
-        
-        // Update styles
         this.updateStyles();
     }
 
-    onunload() {
+    onunload(): void {
         this.styleManager.cleanup();
         this.eventManager.cleanup();
     }
 
-    async loadSettings() {
-        this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+    async loadSettings(): Promise<void> {
+        const data = await this.loadData();
+        this.settings = {
+            styles: { ...(data?.styles ?? {}) },
+            presets: { ...(data?.presets ?? {}) },
+            presetOrder: Array.isArray(data?.presetOrder) ? [...data.presetOrder] : []
+        };
     }
 
-    async saveSettings() {
+    async saveSettings(): Promise<void> {
         await this.saveData(this.settings);
         this.updateStyles();
     }
 
-    updateStyles() {
+    updateStyles(): void {
         this.styleManager.updateStyles(this.settings.styles);
     }
 
-    async confirmOverwritePreset(name: string): Promise<boolean> {
-        return new Promise((resolve) => {
-            const modal = new Modal(this.app);
-            modal.titleEl.setText('Overwrite preset');
-            modal.contentEl.createEl('p', {
-                text: `A preset named "${name}" already exists. Do you want to overwrite it?`
-            });
-            
-            modal.contentEl.createDiv('modal-button-container', (buttonContainer) => {
-                buttonContainer.createEl('button', { text: 'Cancel' })
-                    .addEventListener('click', () => {
-                        modal.close();
-                        resolve(false);
-                    });
-
-                const confirmButton = buttonContainer.createEl('button', {
-                    cls: 'mod-cta',
-                    text: 'Overwrite'
-                });
-                confirmButton.addEventListener('click', () => {
-                    modal.close();
-                    resolve(true);
-                });
-            });
-            
-            modal.open();
+    confirmOverwritePreset(name: string): Promise<boolean> {
+        return new Promise(resolve => {
+            new ConfirmModal(
+                this.app,
+                'Overwrite preset',
+                `A preset named "${name}" already exists. Do you want to overwrite it?`,
+                'Overwrite',
+                resolve
+            ).open();
         });
     }
 }

@@ -1,27 +1,36 @@
 # Changelog
 
-## Unreleased
+## 1.6.0 — 2026-12-20
 
-### Fixed
-
-- Reset in the styling modal now returns an item to the unstyled theme default instead of applying a white background and black text.
-- Applying an unstyled item or resetting an existing style now removes its entry instead of saving default values.
-- New presets also start unstyled instead of defaulting to a white background and black text.
+This release adds automatic note coloring, richer color controls, nested background layout options, and several workflow improvements.
 
 ### Added
 
+- Automatic note coloring:
+  - **Auto-color new notes** toggle for newly created Markdown notes.
+  - Editable color palette with automatic contrast-aware text colors.
+  - **Assign colors** settings action and command palette command for coloring all uncolored Markdown notes without touching already-styled notes.
+- New nested-background layout options:
+  - **Join nested backgrounds** renders a folder and its nested rows as one continuous rounded block.
+  - **Indent nested backgrounds** clips nested backgrounds to their nesting level so tree guides and rounded row shapes remain visible.
+- Folder context menu action **Clear nested styles** removes stored styles from child items and stops the folder from re-applying inherited styling.
+- Styles now follow renamed files and folders, including styles stored for their nested items.
 - Clear buttons for background and text colors, allowing an item to have no background while keeping other styling.
 - Hex color inputs now accept 3-, 4-, 6-, and 8-digit hex values, including alpha transparency.
 - Recent-color swatches in the color settings, remembering the last 10 colors applied or saved in presets.
-- Automatic note coloring: optional auto-coloring for new Markdown notes, an editable color palette with contrast-aware text colors, and an **Assign colors** action/command for all uncolored notes in the vault.
-- New nested-background layout options: **Join nested backgrounds** to remove gaps between nested rows, and **Indent nested backgrounds** to keep tree guides and nesting levels visible.
-- Styles now follow renamed files and folders, including styles stored for their nested items.
-- Folder context menu action **Clear nested styles** to remove stored styles from all child items and stop the folder from re-applying inherited styles.
 
 ### Changed
 
 - Styled items now show an accent outline when active/selected so the selected note remains easy to identify.
+- Reset in the styling modal now returns an item to the unstyled theme default instead of applying white background/black text defaults.
+- New presets also start unstyled instead of defaulting to a white background and black text.
 - Inherited styles can now be joined into a continuous rounded block or indented to preserve rounded row shapes and visual hierarchy.
+
+### Fixed
+
+- Applying an unstyled item or resetting an existing style now removes its style entry instead of saving default values.
+- Programmatic control updates when resetting or applying presets no longer mutate the current style back to defaults.
+- Preset selection cleanly replaces the current style with exactly the preset's properties.
 
 ## 1.5.0 — 2026-12-20
 

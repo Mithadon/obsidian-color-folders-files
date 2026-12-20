@@ -7,10 +7,18 @@ by .css snippet applications like https://github.com/CyanVoxel/Obsidian-Colored-
 
 Tested with Obsidian's default theme on Windows and Android. Compatible with the Iconize plugin, which takes precedence (default icon colors are changed with text, while defined icon colors remain).
 
-New in version 1.5.0:
-- New "Inherited child style" option: apply either the full style or just a text accent to nested folders and files
+New in version 1.6.0:
+- Automatic note coloring with an editable palette and contrast-aware text, plus a bulk **Assign colors** action/command
+- **Join nested backgrounds** and **Indent nested backgrounds** layout options
+- **Clear nested styles** folder action, and styles now follow renamed files/folders
+- Clearable background/text colors, 8-digit hex alpha support, and recent-color swatches
+- Accent outline for the active/selected item on styled rows
+- Reset now properly returns items to the unstyled theme default
+
+Highlights from version 1.5.0:
+- "Inherited child style" option: apply either the full style or just a text accent to nested folders and files
 - Live nested item preview in the styling modal
-- Nested styles now reliably override styles inherited from parent folders
+- Nested styles reliably override styles inherited from parent folders
 - Fixed single-preset application, preview updates, and opacity handling
 - Refactored and cleaned up the plugin internals
 

@@ -66,7 +66,7 @@ for example: \vault\.obsidian\plugins\color-folders-files
 
 
 
-### Within Obsidian (NOT YET AVAILABLE)
+### Within Obsidian
 1. Open Obsidian Settings
 2. Navigate to Community Plugins and disable Safe Mode
 3. Click Browse and search for "Color Folders and Files"

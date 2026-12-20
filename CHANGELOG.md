@@ -16,12 +16,12 @@
 - Automatic note coloring: optional auto-coloring for new Markdown notes, an editable color palette with contrast-aware text colors, and an **Assign colors** action/command for all uncolored notes in the vault.
 - New nested-background layout options: **Join nested backgrounds** to remove gaps between nested rows, and **Indent nested backgrounds** to keep tree guides and nesting levels visible.
 - Styles now follow renamed files and folders, including styles stored for their nested items.
-- Folder context menu action **Clear nested styles** to remove stored styles from all child items while keeping the folder's own style.
+- Folder context menu action **Clear nested styles** to remove stored styles from all child items and stop the folder from re-applying inherited styles.
 
 ### Changed
 
 - Styled items now show an accent outline when active/selected so the selected note remains easy to identify.
-- Inherited styles can now be joined into a continuous block or indented to preserve visual hierarchy.
+- Inherited styles can now be joined into a continuous rounded block or indented to preserve rounded row shapes and visual hierarchy.
 
 ## 1.5.0 — 2026-12-20
 

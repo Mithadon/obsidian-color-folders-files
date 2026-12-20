@@ -78,13 +78,35 @@ export class EventManager {
             }
         }
 
-        if (removed === 0) {
+        const folderStyle = this.plugin.settings.styles[folderPath];
+        let stoppedInheritance = false;
+        if (
+            folderStyle &&
+            (folderStyle.applyToSubfolders || folderStyle.applyToFiles)
+        ) {
+            delete folderStyle.applyToSubfolders;
+            delete folderStyle.applyToFiles;
+            delete folderStyle.joinChildBackgrounds;
+            delete folderStyle.indentNestedBackgrounds;
+            stoppedInheritance = true;
+        }
+
+        if (removed === 0 && !stoppedInheritance) {
             new Notice('No nested styles found');
             return;
         }
 
         await this.plugin.saveSettings();
-        new Notice(`Removed ${removed} nested style${removed === 1 ? '' : 's'}`);
+
+        const parts: string[] = [];
+        if (removed > 0) {
+            parts.push(`removed ${removed} nested style${removed === 1 ? '' : 's'}`);
+        }
+        if (stoppedInheritance) {
+            parts.push('disabled inheritance from this folder');
+        }
+        const message = parts.join(' and ');
+        new Notice(message.charAt(0).toUpperCase() + message.slice(1));
     }
 
     private openStyleModal(filePath: string): void {

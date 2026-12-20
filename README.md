@@ -54,7 +54,7 @@ Highlights from version 1.4.0:
 
 ### Clearing nested styles
 
-To remove styles from all items inside a folder while keeping the folder's own style, right-click the folder and choose **Clear nested styles**.
+To remove styling from all items inside a folder while keeping the folder's own style, right-click the folder and choose **Clear nested styles**. This also disables the folder's **Apply to subfolders / Apply to files** inheritance so the nested items actually return to the theme default.
 
 ### Presets
 

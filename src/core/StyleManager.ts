@@ -74,12 +74,57 @@ function addStyledSelector(rules: string[], selector: string, style: StyleSettin
     ]);
 }
 
+const ROW_SELECTOR = '.nav-folder-title[data-path], .nav-file-title[data-path]';
+
 export class StyleManager {
     private readonly styleEl: HTMLStyleElement;
+    private readonly depthObserver: MutationObserver;
 
     constructor() {
         this.styleEl = document.createElement('style');
         document.head.appendChild(this.styleEl);
+
+        this.depthObserver = new MutationObserver(mutations => {
+            for (const mutation of mutations) {
+                if (mutation.type === 'attributes') {
+                    if (mutation.target instanceof HTMLElement) {
+                        this.tagDepth(mutation.target);
+                    }
+                    continue;
+                }
+
+                for (const node of Array.from(mutation.addedNodes)) {
+                    if (!(node instanceof HTMLElement)) continue;
+                    if (node.matches(ROW_SELECTOR)) {
+                        this.tagDepth(node);
+                    }
+                    node.querySelectorAll<HTMLElement>(ROW_SELECTOR).forEach(row => {
+                        this.tagDepth(row);
+                    });
+                }
+            }
+        });
+
+        this.depthObserver.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['data-path', 'style']
+        });
+
+        document.querySelectorAll<HTMLElement>(ROW_SELECTOR).forEach(row => {
+            this.tagDepth(row);
+        });
+    }
+
+    private tagDepth(row: HTMLElement): void {
+        const path = row.getAttribute('data-path');
+        if (!path) return;
+
+        const depth = String(path.split('/').length);
+        if (row.style.getPropertyValue('--cf-depth') !== depth) {
+            row.style.setProperty('--cf-depth', depth);
+        }
     }
 
     updateStyles(styles: Record<string, StyleSettings>): void {
@@ -128,19 +173,30 @@ export class StyleManager {
                 childSelectors.length > 0 &&
                 getInheritanceMode(style) === 'full'
             ) {
-                if (style.joinChildBackgrounds) {
+                if (
+                    style.joinChildBackgrounds &&
+                    style.applyToSubfolders &&
+                    style.applyToFiles
+                ) {
+                    const wrapperSelector = `.tree-item:has(> .nav-folder-title[data-path="${escapedPath}"])`;
+                    addRule(rules, wrapperSelector, [
+                        `background-color: ${style.backgroundColor} !important;`,
+                        'border-radius: var(--nav-item-radius, 8px) !important;'
+                    ]);
+
                     for (const selector of [folderSelector, fileSelector, ...childSelectors]) {
                         addRule(rules, selector, [
-                            'margin-bottom: 0 !important;',
-                            'border-radius: 0 !important;'
+                            'background-color: transparent !important;'
                         ]);
                     }
                 }
 
                 if (style.indentNestedBackgrounds) {
+                    const parentDepth = pathDepth(path);
+                    const indent = `calc((var(--cf-depth, ${parentDepth}) - ${parentDepth}) * 17px)`;
                     for (const childSelector of childSelectors) {
                         addRule(rules, childSelector, [
-                            'background-clip: content-box !important;'
+                            `clip-path: inset(0 0 0 ${indent} round var(--nav-item-radius, 8px)) !important;`
                         ]);
                     }
                 }
@@ -151,6 +207,7 @@ export class StyleManager {
     }
 
     cleanup(): void {
+        this.depthObserver.disconnect();
         this.styleEl.remove();
     }
 }

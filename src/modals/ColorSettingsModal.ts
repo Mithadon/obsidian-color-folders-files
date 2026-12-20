@@ -311,9 +311,12 @@ export class ColorSettingsModal extends Modal {
         );
         const showLayoutOptions =
             hasNestedItems && getInheritanceMode(this.style) === 'full';
+        const showJoinOption =
+            showLayoutOptions &&
+            Boolean(this.style.applyToSubfolders && this.style.applyToFiles);
 
         this.inheritanceSetting.settingEl.toggle(hasNestedItems);
-        this.joinBackgroundsSetting.settingEl.toggle(showLayoutOptions);
+        this.joinBackgroundsSetting.settingEl.toggle(showJoinOption);
         this.indentBackgroundsSetting.settingEl.toggle(showLayoutOptions);
     }
 

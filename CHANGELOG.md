@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Reset in the styling modal now returns an item to the unstyled theme default instead of applying a white background and black text.
+- Applying an unstyled item or resetting an existing style now removes its entry instead of saving default values.
+- New presets also start unstyled instead of defaulting to a white background and black text.
+
 ## 1.5.0 — 2026-12-20
 
 This release cleans up and modernizes the plugin internals, adds more control over how styles cascade to nested items, and fixes several long-standing rough edges.

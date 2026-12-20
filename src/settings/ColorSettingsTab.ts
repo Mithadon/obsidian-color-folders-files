@@ -1,6 +1,6 @@
 import { App, Notice, Plugin, PluginSettingTab, Setting, SliderComponent, TextComponent, ToggleComponent } from 'obsidian';
 import { ColorFolderPluginInterface, ColorFolderSettings, StyleSettings } from '../types';
-import { DEFAULT_BACKGROUND_COLOR, DEFAULT_STYLE, DEFAULT_TEXT_COLOR } from '../constants';
+import { DEFAULT_BACKGROUND_COLOR, DEFAULT_TEXT_COLOR } from '../constants';
 import { addColorSetting, ColorControl } from '../ui/colorSetting';
 import { applyPreviewStyle } from '../ui/preview';
 
@@ -12,6 +12,7 @@ export class ColorSettingsTab extends PluginSettingTab {
     private boldToggle?: ToggleComponent;
     private italicToggle?: ToggleComponent;
     private opacitySlider?: SliderComponent;
+    private updatingControls = false;
 
     constructor(app: App, plugin: Plugin & ColorFolderPluginInterface) {
         super(app, plugin);
@@ -42,7 +43,7 @@ export class ColorSettingsTab extends PluginSettingTab {
     }
 
     private resetPresetStyle(): void {
-        this.presetStyle = { ...DEFAULT_STYLE };
+        this.presetStyle = {};
     }
 
     display(): void {
@@ -82,6 +83,7 @@ export class ColorSettingsTab extends PluginSettingTab {
             this.presetStyle.backgroundColor,
             DEFAULT_BACKGROUND_COLOR,
             value => {
+                if (this.updatingControls) return;
                 this.presetStyle.backgroundColor = value;
                 this.updatePreview(previewEl);
             }
@@ -93,6 +95,7 @@ export class ColorSettingsTab extends PluginSettingTab {
             this.presetStyle.textColor,
             DEFAULT_TEXT_COLOR,
             value => {
+                if (this.updatingControls) return;
                 this.presetStyle.textColor = value;
                 this.updatePreview(previewEl);
             }
@@ -104,6 +107,7 @@ export class ColorSettingsTab extends PluginSettingTab {
                 this.boldToggle = toggle;
                 toggle.setValue(this.presetStyle.isBold ?? false)
                     .onChange(value => {
+                        if (this.updatingControls) return;
                         this.presetStyle.isBold = value;
                         this.updatePreview(previewEl);
                     });
@@ -115,6 +119,7 @@ export class ColorSettingsTab extends PluginSettingTab {
                 this.italicToggle = toggle;
                 toggle.setValue(this.presetStyle.isItalic ?? false)
                     .onChange(value => {
+                        if (this.updatingControls) return;
                         this.presetStyle.isItalic = value;
                         this.updatePreview(previewEl);
                     });
@@ -127,6 +132,7 @@ export class ColorSettingsTab extends PluginSettingTab {
                 slider.setLimits(0, 1, 0.1)
                     .setValue(this.presetStyle.opacity ?? 1)
                     .onChange(value => {
+                        if (this.updatingControls) return;
                         this.presetStyle.opacity = value;
                         this.updatePreview(previewEl);
                     });
@@ -262,11 +268,16 @@ export class ColorSettingsTab extends PluginSettingTab {
     }
 
     private updatePresetControls(): void {
-        this.bgColorControl?.setValue(this.presetStyle.backgroundColor);
-        this.textColorControl?.setValue(this.presetStyle.textColor);
-        this.boldToggle?.setValue(this.presetStyle.isBold ?? false);
-        this.italicToggle?.setValue(this.presetStyle.isItalic ?? false);
-        this.opacitySlider?.setValue(this.presetStyle.opacity ?? 1);
+        this.updatingControls = true;
+        try {
+            this.bgColorControl?.setValue(this.presetStyle.backgroundColor);
+            this.textColorControl?.setValue(this.presetStyle.textColor);
+            this.boldToggle?.setValue(this.presetStyle.isBold ?? false);
+            this.italicToggle?.setValue(this.presetStyle.isItalic ?? false);
+            this.opacitySlider?.setValue(this.presetStyle.opacity ?? 1);
+        } finally {
+            this.updatingControls = false;
+        }
     }
 
     private updatePreview(previewEl: HTMLElement, style: StyleSettings = this.presetStyle): void {

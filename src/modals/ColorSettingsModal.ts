@@ -1,6 +1,6 @@
 import { App, DropdownComponent, Modal, Notice, Setting, SliderComponent, TextComponent, ToggleComponent } from 'obsidian';
 import { ColorFolderPluginInterface, InheritanceMode, StyleSettings } from '../types';
-import { DEFAULT_BACKGROUND_COLOR, DEFAULT_STYLE, DEFAULT_TEXT_COLOR } from '../constants';
+import { DEFAULT_BACKGROUND_COLOR, DEFAULT_TEXT_COLOR } from '../constants';
 import { addColorSetting, ColorControl } from '../ui/colorSetting';
 import { applyPreviewStyle } from '../ui/preview';
 import { getInheritanceMode, getInheritedStyle, normalizeStyle } from '../core/inheritance';
@@ -18,6 +18,7 @@ export class ColorSettingsModal extends Modal {
     private filesToggle: ToggleComponent;
     private inheritanceSetting: Setting;
     private inheritanceDropdown: DropdownComponent;
+    private updatingControls = false;
 
     constructor(
         app: App,
@@ -53,6 +54,7 @@ export class ColorSettingsModal extends Modal {
             this.style.backgroundColor,
             DEFAULT_BACKGROUND_COLOR,
             value => {
+                if (this.updatingControls) return;
                 this.style.backgroundColor = value;
                 this.updatePreview();
             }
@@ -64,6 +66,7 @@ export class ColorSettingsModal extends Modal {
             this.style.textColor,
             DEFAULT_TEXT_COLOR,
             value => {
+                if (this.updatingControls) return;
                 this.style.textColor = value;
                 this.updatePreview();
             }
@@ -75,6 +78,7 @@ export class ColorSettingsModal extends Modal {
                 this.boldToggle = toggle;
                 toggle.setValue(this.style.isBold ?? false)
                     .onChange(value => {
+                        if (this.updatingControls) return;
                         this.style.isBold = value;
                         this.updatePreview();
                     });
@@ -86,6 +90,7 @@ export class ColorSettingsModal extends Modal {
                 this.italicToggle = toggle;
                 toggle.setValue(this.style.isItalic ?? false)
                     .onChange(value => {
+                        if (this.updatingControls) return;
                         this.style.isItalic = value;
                         this.updatePreview();
                     });
@@ -98,6 +103,7 @@ export class ColorSettingsModal extends Modal {
                 slider.setLimits(0, 1, 0.1)
                     .setValue(this.style.opacity ?? 1)
                     .onChange(value => {
+                        if (this.updatingControls) return;
                         this.style.opacity = value;
                         this.updatePreview();
                     });
@@ -109,6 +115,7 @@ export class ColorSettingsModal extends Modal {
                 this.subfolderToggle = toggle;
                 toggle.setValue(this.style.applyToSubfolders ?? false)
                     .onChange(value => {
+                        if (this.updatingControls) return;
                         this.style.applyToSubfolders = value;
                         this.updateInheritanceVisibility();
                         this.updatePreview();
@@ -121,6 +128,7 @@ export class ColorSettingsModal extends Modal {
                 this.filesToggle = toggle;
                 toggle.setValue(this.style.applyToFiles ?? false)
                     .onChange(value => {
+                        if (this.updatingControls) return;
                         this.style.applyToFiles = value;
                         this.updateInheritanceVisibility();
                         this.updatePreview();
@@ -136,6 +144,7 @@ export class ColorSettingsModal extends Modal {
                 dropdown.addOption('accentText', 'Text accent only');
                 dropdown.setValue(getInheritanceMode(this.style));
                 return dropdown.onChange(value => {
+                    if (this.updatingControls) return;
                     this.style.inheritanceMode = value as InheritanceMode;
                     delete this.style.useInversionScheme;
                     this.updatePreview();
@@ -201,7 +210,7 @@ export class ColorSettingsModal extends Modal {
 
         buttonSection.createEl('button', { text: 'Reset' })
             .addEventListener('click', () => {
-                this.style = { ...DEFAULT_STYLE };
+                this.style = {};
                 this.updateControls();
                 this.updatePreview();
             });
@@ -220,14 +229,19 @@ export class ColorSettingsModal extends Modal {
     }
 
     private updateControls(): void {
-        this.bgColorControl?.setValue(this.style.backgroundColor);
-        this.textColorControl?.setValue(this.style.textColor);
-        this.boldToggle?.setValue(this.style.isBold ?? false);
-        this.italicToggle?.setValue(this.style.isItalic ?? false);
-        this.opacitySlider?.setValue(this.style.opacity ?? 1);
-        this.subfolderToggle?.setValue(this.style.applyToSubfolders ?? false);
-        this.filesToggle?.setValue(this.style.applyToFiles ?? false);
-        this.inheritanceDropdown?.setValue(getInheritanceMode(this.style));
+        this.updatingControls = true;
+        try {
+            this.bgColorControl?.setValue(this.style.backgroundColor);
+            this.textColorControl?.setValue(this.style.textColor);
+            this.boldToggle?.setValue(this.style.isBold ?? false);
+            this.italicToggle?.setValue(this.style.isItalic ?? false);
+            this.opacitySlider?.setValue(this.style.opacity ?? 1);
+            this.subfolderToggle?.setValue(this.style.applyToSubfolders ?? false);
+            this.filesToggle?.setValue(this.style.applyToFiles ?? false);
+            this.inheritanceDropdown?.setValue(getInheritanceMode(this.style));
+        } finally {
+            this.updatingControls = false;
+        }
         this.updateInheritanceVisibility();
     }
 
@@ -250,7 +264,11 @@ export class ColorSettingsModal extends Modal {
     }
 
     private async saveChanges(): Promise<void> {
-        this.plugin.settings.styles[this.filePath] = { ...this.style };
+        if (Object.keys(this.style).length === 0) {
+            delete this.plugin.settings.styles[this.filePath];
+        } else {
+            this.plugin.settings.styles[this.filePath] = { ...this.style };
+        }
         await this.plugin.saveSettings();
     }
 
